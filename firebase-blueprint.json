@@ -1,0 +1,69 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user profile with ranking and stats.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "rating": { "type": "number" },
+        "gamesPlayed": { "type": "number" },
+        "gamesWon": { "type": "number" },
+        "gamesLost": { "type": "number" },
+        "gamesDrawn": { "type": "number" }
+      },
+      "required": ["uid", "displayName", "rating", "gamesPlayed", "gamesWon", "gamesLost", "gamesDrawn"]
+    },
+    "Game": {
+      "title": "Game",
+      "description": "A chess game session.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "whitePlayerId": { "type": "string" },
+        "blackPlayerId": { "type": "string" },
+        "whitePlayerName": { "type": "string" },
+        "blackPlayerName": { "type": "string" },
+        "whitePlayerRating": { "type": "number" },
+        "blackPlayerRating": { "type": "number" },
+        "fen": { "type": "string" },
+        "pgn": { "type": "string" },
+        "status": { "type": "string", "enum": ["waiting", "playing", "finished"] },
+        "winner": { "type": "string", "enum": ["white", "black", "draw", "none"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "whitePlayerId", "fen", "pgn", "status", "winner", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A chat message within a game.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "gameId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "gameId", "senderId", "senderName", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles."
+    },
+    "/games/{gameId}": {
+      "schema": { "$ref": "#/entities/Game" },
+      "description": "Chess games."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Chat messages."
+    }
+  }
+}

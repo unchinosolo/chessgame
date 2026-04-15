@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+    function isValidUser(data) {
+      return data.uid is string &&
+             data.displayName is string &&
+             data.rating is number &&
+             data.gamesPlayed is number &&
+             data.gamesWon is number &&
+             data.gamesLost is number &&
+             data.gamesDrawn is number;
+    }
+
+    function isValidGame(data) {
+      return data.id is string &&
+             data.whitePlayerId is string &&
+             data.fen is string &&
+             data.pgn is string &&
+             data.status in ['waiting', 'waiting_friend', 'playing', 'finished'] &&
+             data.winner in ['white', 'black', 'draw', 'none'];
+    }
+
+    function isValidMessage(data) {
+      return data.id is string &&
+             data.gameId is string &&
+             data.senderId is string &&
+             data.senderName is string &&
+             data.text is string && data.text.size() > 0 && data.text.size() <= 500;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.uid == userId;
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.uid == userId;
+    }
+
+    match /games/{gameId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidGame(request.resource.data) && request.resource.data.whitePlayerId == request.auth.uid;
+      allow update: if isAuthenticated() && isValidGame(request.resource.data) && 
+                    (request.auth.uid == resource.data.whitePlayerId || request.auth.uid == resource.data.blackPlayerId || resource.data.blackPlayerId == '');
+    }
+
+    match /messages/{messageId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidMessage(request.resource.data) && request.resource.data.senderId == request.auth.uid;
+    }
+  }
+}

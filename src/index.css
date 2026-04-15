@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg-deep: #0f0f0f;
+  --color-bg-surface: #1a1a1a;
+  --color-bg-card: #242424;
+  --color-accent-gold: #c5a059;
+  --color-text-primary: #e0e0e0;
+  --color-text-secondary: #a0a0a0;
+  --color-board-light: #dcd1c4;
+  --color-board-dark: #6e5e54;
+  --font-serif: 'Georgia', serif;
+  --font-sans: 'Helvetica Neue', Arial, sans-serif;
+}
+
+body {
+  background-color: var(--color-bg-deep);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+}
